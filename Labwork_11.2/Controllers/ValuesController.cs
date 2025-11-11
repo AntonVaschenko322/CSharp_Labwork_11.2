@@ -21,17 +21,23 @@ namespace Labwork_11._2.Controllers
         {
             if (cur.RegionId == 0)
             {
+                var maxId = _context.Region.Max(r => (int?)r.RegionId) ?? 0;
+                cur.RegionId = maxId + 1;
                 _context.Region.Add(cur);
             }
             else
             {
-                var prodIdDb = _context.Region.Find(cur.RegionId);
-                if (prodIdDb == null)
+                var regionInDb = _context.Region.Find(cur.RegionId);
+                if (regionInDb == null)
                 {
-                    return new JsonResult(NotFound());
+                    _context.Region.Add(cur);
                 }
-                prodIdDb = cur;
+                else
+                {
+                    regionInDb.RegionDescription = cur.RegionDescription;
+                }
             }
+
             _context.SaveChanges();
             return new JsonResult(Ok(cur));
         }
